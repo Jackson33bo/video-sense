@@ -240,23 +240,26 @@ class FaktenFuerClipAudioTest(unittest.TestCase):
 
     def test_all_zero_loudness_is_silent(self):
         anker = self._anker([0, 0, 0, 0, 0])
-        text, _ = strom.fakten_fuer_clip(anker, 0, 0.5)
+        text, daten = strom.fakten_fuer_clip(anker, 0, 0.5)
         self.assertIn("Audio: silent.", text)
         self.assertNotRegex(text.lower(), r"loudness (very quiet|quiet|medium|loud|very loud)")
+        self.assertNotIn("lautstaerke", daten)
 
     def test_loud_sound_without_beats_is_not_silent(self):
         anker = self._anker([0.8] * 10)
-        text, _ = strom.fakten_fuer_clip(anker, 0, 1.0)
+        text, daten = strom.fakten_fuer_clip(anker, 0, 1.0)
         self.assertNotIn("silent", text.lower())
         self.assertRegex(text.lower(), r"loudness (very quiet|quiet|medium|loud|very loud)")
         self.assertNotIn("beats", text.lower())
+        self.assertIn(daten.get("lautstaerke"), ["very quiet", "quiet", "medium", "loud", "very loud"])
 
     def test_loud_sound_with_beats_reports_beats(self):
         anker = self._anker([0.8] * 10, beats=[0.1, 0.6], tempo=120)
-        text, _ = strom.fakten_fuer_clip(anker, 0, 1.0)
+        text, daten = strom.fakten_fuer_clip(anker, 0, 1.0)
         self.assertNotIn("silent", text.lower())
         self.assertRegex(text.lower(), r"loudness (very quiet|quiet|medium|loud|very loud)")
         self.assertIn("2 beats at about 120 BPM", text)
+        self.assertIn(daten.get("lautstaerke"), ["very quiet", "quiet", "medium", "loud", "very loud"])
 
 
 if __name__ == "__main__":
