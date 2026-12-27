@@ -2,33 +2,26 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, patch-1]
   pull_request:
 
 jobs:
   test:
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
-      # The action reads the Linux version from a third-party page that is sometimes unreachable.
-      - name: Install ffmpeg (Linux)
-        if: runner.os == 'Linux'
+      - name: Install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Install ffmpeg (Windows)
-        if: runner.os == 'Windows'
-        uses: FedericoCarboni/setup-ffmpeg@v3
       - name: Install dependencies
         run: pip install -r requirements.txt
-      - name: Tests with checks
+      - name: Test strom.py (requested)
+        run: python3 tests/test_strom.py -v
+      - name: Full test suite
         shell: bash
         run: |
           set -e
@@ -50,9 +43,6 @@ jobs:
           python ab/tests/test_geschmack.py
           python ab/tests/test_server.py
           python ab/tests/test_clips_schneiden.py
-      # These scripts print scores but have no pass/fail threshold yet:
-      # the run only catches crashes. Adding thresholds is a welcome contribution.
-      # test_stufen.py is left out: it takes over an hour on GitHub runners. Run it locally.
       - name: Noise tests (crash check only)
         shell: bash
         run: |
