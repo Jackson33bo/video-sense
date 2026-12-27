@@ -112,16 +112,13 @@ def fakten_fuer_clip(anker, a, b):
         l = mittel_im_fenster(ton["lautstaerke"]["wert"], ton["lautstaerke"].get("hz", 10), a, b)
         lst = stufe(l, ton["lautstaerke"]["wert"], ["very quiet", "quiet", "medium", "loud", "very loud"])
         beats = [x for x in ton.get("beats", []) if a <= x < b]
-        werte = ton["lautstaerke"]["wert"]
-        hz_ton = ton["lautstaerke"].get("hz", 10)
-        teil = werte[int(a * hz_ton): max(int(a * hz_ton) + 1, int(b * hz_ton))]
-        still = bool(teil) and all(v == 0 for v in teil)
-        if still:
+        if not any(ton["lautstaerke"]["wert"]):
             z.append("Audio: silent.")
         elif lst:
             beat_text = (f", {len(beats)} beats at about {ton.get('tempo_bpm') or '?'} BPM"
                          if ton.get("tempo_bpm") or ton.get("beats") else "")
             z.append(f"Audio (you cannot hear it, this is measured): loudness {lst}{beat_text}.")
+            daten["lautstaerke"] = lst
         gesagt = " ".join(s["text"].strip() for s in ton.get("sprache", []) if s["ende"] > a and s["start"] < b)
         if gesagt:
             z.append(f'Spoken words in this clip: "{gesagt}"')
@@ -136,16 +133,17 @@ def zerlege_felder(text, felder):
     """Split a model answer into the named fields.
 
     Models often wrap field names in markdown bold, as ``**PASSIERT:**`` or
-    ``**PASSIERT**:``; the stars are accepted around the name and the colon,
-    both where a field starts and where the previous one ends.
+    ``**PASSIERT**:``; the stars are accepted around the name and the colon
+    at the start of each field line.
     """
     namen = "|".join(felder)
+    prefix = r"^[ \t]*\*{0,2}[ \t]*"
+    suffix = r"[ \t]*\*{0,2}[ \t]*:[ \t]*\*{0,2}[ \t]*"
     aus = {}
     for f in felder:
         m = re.search(
-            rf"\*{{0,2}}\s*{f}\s*\*{{0,2}}\s*:\s*\*{{0,2}}\s*(.*?)"
-            rf"(?=\n\s*\*{{0,2}}\s*(?:{namen})\s*\*{{0,2}}\s*:|\Z)",
-            text, re.S | re.I)
+            rf"{prefix}{f}{suffix}(.*?)(?={prefix}(?:{namen}){suffix}|\Z)",
+            text, re.S | re.I | re.M)
         aus[f.lower()] = re.sub(r"\s+", " ", m.group(1)).strip(" *") if m else ""
     return aus
 
