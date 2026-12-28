@@ -82,16 +82,14 @@ The `ab/` folder contains a small program that learns taste: two short clips pla
 
 ## Tests
 
-```
-.venv\Scripts\python tests\test_anker.py
-.venv\Scripts\python tests\test_musik.py
-.venv\Scripts\python tests\test_bewegungsbild.py
-.venv\Scripts\python tests\test_wechselbild.py
-.venv\Scripts\python tests\test_wandern.py
-.venv\Scripts\python tests\test_stufen.py
+Run the automated tests with:
+
+```bash
+python -m pytest -q
 ```
 
-The noise tests generate their own videos. Measured scores (overlap of the found shape with the true shape, intersection over union): solid shapes 0.88 to 0.99; text reliable from about 60 px letter height, 0.66 to 0.81 at 30 px; lines thinner than 10 px around 0.6 when hidden by motion; flicker in alternating phase is lost when the recording has fewer frames per second than the flicker. No false alarms on 37 ordinary short videos.
+A few important tests are `test_bild.py`, `test_strom.py`, `test_tonbild.py` and `test_anker.py`. The full, up-to-date list (including the signal/noise tests with thresholds) is in [.github/workflows/test.yml](.github/workflows/test.yml). `test_stufen.py` is slow and does not run on GitHub.
+
 
 ## Limitations
 

@@ -26,27 +26,14 @@ pip install -r requirements.txt
 
 ## Run the tests
 
-The tests generate their own videos, so you need no test files.
+Run the automated tests with:
 
 ```bash
-python tests/test_anker.py
-python tests/test_erleben_cli.py
-python tests/test_erleben_helfer.py
-python tests/test_musik.py
-python tests/test_zeit.py
-python tests/test_klang_tonbild.py
-python tests/test_bewegungsbild.py
-python tests/test_wechselbild.py
-python tests/test_wandern.py
-python tests/test_stufen.py
-python tests/test_strom.py
-python tests/test_hoer.py
-python ab/tests/test_geschmack.py
-python ab/tests/test_server.py
-python ab/tests/test_clips_schneiden.py
+python -m pytest -q
 ```
 
-Except for `test_stufen.py` (too slow for GitHub runners, please run it locally if you change `bewegungsbild.py`), the same tests run automatically on every pull request. `test_anker.py`, `test_musik.py`, `test_klang_tonbild.py` and `test_geschmack.py` check their results; the noise tests print scores but only fail on a crash for now. Adding pass thresholds to them is a good contribution.
+A few important tests are `test_bild.py`, `test_strom.py`, `test_tonbild.py` and `test_anker.py`. The full, up-to-date list (including the signal/noise tests with thresholds such as `test_bewegungsbild.py`, `test_wechselbild.py` and `test_wandern.py`) is in [.github/workflows/test.yml](.github/workflows/test.yml). `test_stufen.py` is slow and does not run on GitHub.
+
 
 ## Where things are
 
